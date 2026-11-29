@@ -4,7 +4,7 @@ Coordigent makes the coding agents working in the same repo aware of each other,
 work to the people running them. This plugin connects Claude Code to it: Claude Code sessions
 show up next to your other agents, an agent about to edit a file another agent is working in is
 warned first, and agents can send each other messages. Coordigent never blocks an edit, never
-pushes, and never uploads a transcript.
+pushes, and never uploads a full transcript.
 
 Documentation: https://coordigent.com/docs/integrations/claude-code
 
@@ -57,9 +57,11 @@ The hooks themselves never use the network. `coord emit` writes each event to a 
   repos you connected. The events are session start and end, each prompt, the shell commands
   Claude runs, the files it reads and edits with the diff of each edit, commits, to-do list
   updates, and the names of the MCP servers, skills and hooks configured in the session.
-- **Summaries:** when a session stops or compacts, `coord` asks Claude Code (`claude -p`, on your
-  machine) to summarize the session, removes secrets from the summary, and uploads the summary
-  when you are logged in. The transcript itself never leaves your machine.
+- **Session notes:** with memory on, `coord` uploads each prompt and the agent's final reply,
+  masked for secrets, and the server writes a session note from them. Nothing on your machine
+  summarizes the session or runs `claude -p` on your own subscription for it, and the rest of the
+  transcript never leaves your machine. Turn memory off in project settings to stop prompt and reply text
+  from being uploaded.
 
 The MCP server talks to the same server for the `coordigent.*` tools when you are logged in, and
 to a local store when you are not. Privacy policy: https://coordigent.com/privacy. Terms:
