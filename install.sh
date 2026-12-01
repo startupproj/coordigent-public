@@ -302,11 +302,15 @@ for name in coord coord-mcp; do
   fi
 
   chmod +x "$tmp"
-  # The macOS binaries are cross-compiled on Linux, and Bun's payload sits after the linker's
-  # signature, so it no longer matches. macOS 27 kills such a binary at exec, printing nothing.
-  # Re-sign it ad hoc here until releases are signed with a Developer ID (docs/roadmap.md).
+  # A macOS binary cross-compiled on Linux has Bun's payload after the linker's signature, so the
+  # signature does not match; macOS 27 kills such a binary at exec, printing nothing. A release
+  # signed with the Developer ID verifies and stays as it is: re-signing it ad hoc would change the
+  # identity macOS keys the folder-access grant on, and it would ask again after every update.
+  # One whose signature does not verify is re-signed ad hoc here.
   if [ "$OS" = Darwin ] && command -v codesign >/dev/null 2>&1; then
-    codesign --force --sign - "$tmp" >/dev/null 2>&1 || true
+    if ! codesign --verify "$tmp" >/dev/null 2>&1; then
+      codesign --force --sign - "$tmp" >/dev/null 2>&1 || true
+    fi
   fi
   mv -f "$tmp" "$BIN_DIR/$name"
   if [ "$OS" = Darwin ] && ! "$BIN_DIR/$name" --version >/dev/null 2>&1; then

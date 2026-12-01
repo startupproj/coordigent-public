@@ -160,15 +160,20 @@ function runCommand(command, args) {
 }
 
 /**
- * macOS: the binaries are cross-compiled on Linux, and Bun's payload sits after the linker's
- * signature, so it no longer matches; macOS 27 kills such a binary at exec, printing nothing.
- * Until releases are signed with a Developer ID, re-sign each ad hoc (`codesign --force --sign -`),
- * as install.sh and `coord update` do. `sign` runs on the downloads before they are moved into
- * place; `check` on the installed binaries, which must answer `--version`.
+ * macOS: a binary cross-compiled on Linux has Bun's payload after the linker's signature, so the
+ * signature no longer matches; macOS 27 kills such a binary at exec, printing nothing. A release
+ * signed with the Developer ID verifies and is left as it is (re-signing it ad hoc would change
+ * the identity macOS keys the folder-access grant on); one whose signature does not verify is
+ * re-signed ad hoc (`codesign --force --sign -`), as install.sh and `coord update` do. `sign` runs
+ * on the downloads before they are moved into place; `check` on the installed binaries, which must
+ * answer `--version`.
  */
 const macSignature = {
   sign(paths, run = runCommand) {
     for (const path of paths) {
+      const verified = run("codesign", ["--verify", path]);
+      if (verified.missing) return;
+      if (verified.status === 0) continue;
       if (run("codesign", ["--force", "--sign", "-", path]).missing) return;
     }
   },

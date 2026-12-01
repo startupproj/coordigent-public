@@ -57,11 +57,10 @@ The hooks themselves never use the network. `coord emit` writes each event to a 
   repos you connected. The events are session start and end, each prompt, the shell commands
   Claude runs, the files it reads and edits with the diff of each edit, commits, to-do list
   updates, and the names of the MCP servers, skills and hooks configured in the session.
-- **Session notes:** with memory on, `coord` uploads each prompt and the agent's final reply,
-  masked for secrets, and the server writes a session note from them. Nothing on your machine
-  summarizes the session or runs `claude -p` on your own subscription for it, and the rest of the
-  transcript never leaves your machine. Turn memory off in project settings to stop prompt and reply text
-  from being uploaded.
+- **Session notes:** memory is on by default. `coord` uploads each prompt and the agent's final
+  reply, masked for secrets, and the server writes a session note for each agent from them. The
+  rest of the transcript never leaves your machine. A project's owner or admin can turn memory off
+  in project settings, and then prompt and reply text is no longer uploaded.
 
 The MCP server talks to the same server for the `coordigent.*` tools when you are logged in, and
 to a local store when you are not. Privacy policy: https://coordigent.com/privacy. Terms:

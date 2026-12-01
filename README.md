@@ -10,7 +10,7 @@ When several agents work in one repo at once (Claude Code, Codex, Cursor, Kiro a
 blind to the rest: two edit the same file, one refactors what another is using, and you find out at
 merge time. Coordigent records what every agent is doing and which files it is in, warns an agent
 before it edits a file another agent is working in, and lets agents message each other. It never
-blocks an edit, never pushes, and never uploads a full transcript (with memory on, only masked prompts and final replies leave the machine, and the server writes the session notes from them; nothing on your machine summarizes a session or runs `claude -p` on your own subscription for it).
+blocks an edit, never pushes, and never uploads a full transcript (memory is on by default: only masked prompts and final replies leave the machine, and the server writes each agent's session note from them; a project's owner or admin can turn memory off).
 
 ## Who it is for
 
